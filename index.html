@@ -1770,7 +1770,7 @@
       var btn = document.createElement('button');
       btn.className = 'day-btn'+(iso===selectedDate?' active':'')+(iso===TODAY?' today':'');
       btn.innerHTML = '<span class="dow">'+weekdayShort(d)+'</span><span class="dom">'+d.getDate()+'</span>'+(count?'<span class="dot"></span>':'');
-      (function(iso){ btn.addEventListener('click', function(){ selectedDate=iso; renderCalendar(); }); })(iso);
+      (function(iso){ btn.addEventListener('click', function(){ selectedDate=iso; pendingScroll = {date:iso, smooth:true}; renderCalendar(); }); })(iso);   // the clicked day scrolls into view, as with Dnes
       wrap.appendChild(btn);
     }
   }
@@ -3757,7 +3757,7 @@
   }
   var syncCtls = [], pollCtl = null, pollAborted = false;
   // Which page and which server code are running: hover over "Obnoviť". (The server's build is also what its web address shows when opened.)
-  var PAGE_BUILD = '2026-11-28-launch-17', serverBuild = '?';
+  var PAGE_BUILD = '2026-11-28-launch-18', serverBuild = '?';
   function setBuildInfo(b){ serverBuild = String(b).slice(0, 40); var rb = document.getElementById('refreshBtn'); if(rb) rb.title = 'Obnoviť údaje · stránka ' + PAGE_BUILD + ' · server ' + serverBuild; }
   function post(body){
     // text/plain keeps this a "simple" cross-origin request (no preflight), which Apps Script web apps accept
