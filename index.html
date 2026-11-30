@@ -1965,11 +1965,11 @@
     var wrap = document.getElementById('agendaList');
     var items = [];
     dates.forEach(function(d){
-      visibleSessionsOnDate(d).forEach(function(s){ items.push({kind:'session', date:d, sortMin:toMin(s.start), data:s}); });
+      visibleSessionsOnDate(d).forEach(function(s){ if(legendFilter && !isMaskedForViewer(s) && groupOf(s).name !== legendFilter) return; items.push({kind:'session', date:d, sortMin:toMin(s.start), data:s}); });   // the colour chips filter the phone list too (the grid only dims)
       blocksOnDate(d).forEach(function(b){ items.push({kind:'block', date:d, sortMin:blockStartMin(b), data:b}); });
     });
     items.sort(function(a,b){ return a.date===b.date ? a.sortMin-b.sortMin : a.date.localeCompare(b.date); });
-    if(items.length===0){ wrap.innerHTML = '<div class="agenda-empty">Nič naplánované. Klepnutím na „+ Pridať tréning“ vytvorte nový.</div>'; return; }
+    if(items.length===0){ wrap.innerHTML = '<div class="agenda-empty">'+(legendFilter ? 'Nič v skupine „'+esc(legendFilter)+'“. Zrušíte to ďalším klepnutím na farbu hore.' : 'Nič naplánované. Klepnutím na „+ Pridať tréning“ vytvorte nový.')+'</div>'; return; }
     wrap.innerHTML = items.map(function(it){
       if(it.kind==='block'){
         var b = it.data;
@@ -3840,7 +3840,7 @@
   }
   var syncCtls = [], pollCtl = null, pollAborted = false;
   // Which page and which server code are running: hover over "Obnoviť". (The server's build is also what its web address shows when opened.)
-  var PAGE_BUILD = '2026-11-28-launch-31', serverBuild = '?';
+  var PAGE_BUILD = '2026-11-28-launch-32', serverBuild = '?';
   function setBuildInfo(b){ serverBuild = String(b).slice(0, 40); var rb = document.getElementById('refreshBtn'); if(rb) rb.title = 'Obnoviť údaje · stránka ' + PAGE_BUILD + ' · server ' + serverBuild; }
   function post(body){
     // text/plain keeps this a "simple" cross-origin request (no preflight), which Apps Script web apps accept
