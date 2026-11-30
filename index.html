@@ -314,10 +314,12 @@
   .hp-sub{ color:var(--ink-dim); font-size:11.5px; margin-bottom:6px; }
   .hp-row{ margin-top:3px; } .hp-row b{ font-weight:700; }
   .hp-notes{ margin-top:6px; padding-top:6px; border-top:1px solid var(--border-soft); white-space:pre-wrap; }
-  .session-block .sb-time{ font-family:'IBM Plex Mono'; font-size:9.5px; font-weight:600; opacity:0.85; white-space:nowrap; }
-  .session-block .sb-type{ font-size:11.5px; font-weight:700; margin-bottom:1px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; word-break:break-word; }
-  .session-block .sb-trainers{ font-size:9.5px; opacity:0.85; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .session-block .sb-badges{ font-size:9.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .session-block .sb-time{ font-size:10.5px; font-weight:600; font-variant-numeric:tabular-nums; opacity:0.9; white-space:nowrap; }
+  .session-block .sb-type{ font-size:12px; font-weight:700; margin-bottom:1px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; word-break:break-word; }
+  .session-block .sb-trainers{ font-size:10.5px; font-weight:600; opacity:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .session-block .sb-tag{ font-weight:400; opacity:0.85; }
+  @media (max-width:700px){ .session-block .sb-tag{ display:none; } }   /* phones: no tag on the tile, trainers get the room */
+  .session-block .sb-badges{ font-size:10.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .session-block .sb-missing{ background:#fff; color:#B00020; padding:0 5px; border-radius:4px; }
   .session-block.status-tentative{ border-style:dashed; border-color:rgba(0,0,0,0.55); background-image:repeating-linear-gradient(45deg, rgba(255,255,255,0.28) 0 6px, transparent 6px 12px); }
   .session-block.status-completed{ opacity:0.9; }
@@ -329,10 +331,11 @@
   .agenda-list{ display:none; flex-direction:column; gap:8px; }
   .agenda-item{ display:flex; align-items:center; gap:10px; border:1px solid var(--border-soft); border-radius:9px; padding:10px 12px; background:var(--surface); cursor:pointer; }
   .agenda-item .dot{ width:9px; height:9px; border-radius:50%; flex:none; }
-  .agenda-item .a-time{ font-family:'IBM Plex Mono'; font-size:11.5px; color:var(--ink-dim); flex:none; width:150px; }
+  .agenda-item .a-time{ font-variant-numeric:tabular-nums; font-size:12px; color:var(--ink-dim); flex:none; width:150px; }
   .agenda-item .a-main{ flex:1; min-width:0; }
-  .agenda-item .a-type{ font-weight:700; font-size:13px; }
-  .agenda-item .a-sub{ font-size:11.5px; color:var(--ink-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .agenda-item .a-type{ font-weight:700; font-size:14px; }
+  .agenda-item .a-tr{ font-weight:600; color:var(--ink); }
+  .agenda-item .a-sub{ font-size:12px; color:var(--ink-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .agenda-item.cancelled{ opacity:0.55; }
   .agenda-item.blocked{ background:repeating-linear-gradient(45deg, var(--surface), var(--surface) 6px, var(--surface-2) 6px, var(--surface-2) 12px); border-style:dashed; }
   .agenda-empty{ padding:24px; text-align:center; color:var(--ink-faint); font-size:13px; }
@@ -1937,7 +1940,7 @@
           if(s.paid && paidVisible(s)) badges.push('<span class="sb-done">&#128176; Zaplatené</span>');
           el.innerHTML = '<div class="sb-type"><span class="sb-time">'+s.start+'–'+s.end+'</span> &middot; '+esc(s.clientName||s.type)+'</div>'+
             (badges.length ? '<div class="sb-badges">'+badges.join(' &middot; ')+'</div>' : '')+
-            '<div class="sb-trainers">'+[s.tag?esc(s.tag):'', trNames].filter(Boolean).join(' &middot; ')+'</div>';
+            '<div class="sb-trainers">'+trNames+(s.tag ? (trNames ? ' ' : '')+'<span class="sb-tag">'+(trNames ? '&middot; ' : '')+esc(s.tag)+'</span>' : '')+'</div>';
           el.addEventListener('click', function(s){ return function(e){
             e.stopPropagation();
             if(isTouchTap()){ if(previewForId === s.id) hidePreview(); else showPreview(this, s, true); return; }   // touch: preview first, the button opens
@@ -1983,9 +1986,9 @@
       var color = colorVar(displayColor(s));
       var trNames = s.trainerIds.map(trainerNameH).join(', ') || (s.requiredTrainers===0 ? 'Netreba trénera' : '');
       var missing = isMissing(s);
-      var subParts = [esc(s.type)];
-      if(s.tag) subParts.push(esc(s.tag));
-      if(trNames) subParts.push(trNames);
+      var subParts = [];   // trainers first and bold; the tag is left out on the phone list
+      if(trNames) subParts.push('<span class="a-tr">'+trNames+'</span>');
+      subParts.push(esc(s.type));
       if(missing) subParts.push('chýba ešte '+(s.requiredTrainers-s.trainerIds.length));
       return '<div class="agenda-item'+(s.status==='cancelled'?' cancelled':'')+'" data-id="'+s.id+'" data-d="'+s.date+'">'+
         '<span class="dot" style="background:'+color+'"></span>'+
@@ -3837,7 +3840,7 @@
   }
   var syncCtls = [], pollCtl = null, pollAborted = false;
   // Which page and which server code are running: hover over "Obnoviť". (The server's build is also what its web address shows when opened.)
-  var PAGE_BUILD = '2026-11-28-launch-29', serverBuild = '?';
+  var PAGE_BUILD = '2026-11-28-launch-31', serverBuild = '?';
   function setBuildInfo(b){ serverBuild = String(b).slice(0, 40); var rb = document.getElementById('refreshBtn'); if(rb) rb.title = 'Obnoviť údaje · stránka ' + PAGE_BUILD + ' · server ' + serverBuild; }
   function post(body){
     // text/plain keeps this a "simple" cross-origin request (no preflight), which Apps Script web apps accept
@@ -4665,7 +4668,7 @@
     S.push(['Môj kalendár', false,
       '<p>Tlačidlo <b>Môj kalendár</b> vám dá odkaz, vďaka ktorému uvidíte svoje tréningy v Google alebo Apple Kalendári (aj v telefóne). Odkaz je súkromný — nezdieľajte ho.</p>']);
     S.push(['Reporty', false,
-      '<p><b>Na potvrdenie</b> ukazuje predbežné tréningy, ktoré treba potvrdiť (zavolajte klientovi; číslo sa dá kliknúť). „Potvrdiť“ potvrdí daný tréning hneď. Pri takých tréningoch sa hore zobrazí aj výstraha. <b>Chýba tréner</b> ukazuje tréningy, ktoré ešte potrebujú trénera. <b>Konflikty</b> hľadá prekrývajúce sa tréningy trénera. ' + (admin ? '<b>Jeden tréner</b> ukáže tréningy Vertigo vybraného trénera (hodiny a zoznam) a ' : '<b>Moje tréningy</b> a ') + '<b>Súkromné</b> sú zoznamy po mesiacoch' + (admin ? '' : ' (len vaše)') + '. <b>Vyťaženosť</b> ukazuje počet ľudí v telocvični po hodinách.</p>' +
+      '<p><b>Na potvrdenie</b> ukazuje predbežné tréningy, ktoré treba potvrdiť (zavolajte klientovi; číslo sa dá kliknúť). „Potvrdiť“ potvrdí daný tréning hneď (pri opakovanom sa opýta, či len tento, alebo aj budúce). Pri takých tréningoch sa hore zobrazí aj výstraha. <b>Chýba tréner</b> ukazuje tréningy, ktoré ešte potrebujú trénera. <b>Konflikty</b> hľadá prekrývajúce sa tréningy trénera. ' + (admin ? '<b>Jeden tréner</b> ukáže tréningy Vertigo vybraného trénera (hodiny a zoznam) a ' : '<b>Moje tréningy</b> a ') + '<b>Súkromné</b> sú zoznamy po mesiacoch' + (admin ? '' : ' (len vaše)') + '. <b>Vyťaženosť</b> ukazuje počet ľudí v telocvični po hodinách.</p>' +
       (admin ? '<p>Recepcia a majiteľ vidia aj <b>Prehľad</b> (hodiny a export do CSV), <b>Všetci tréneri</b> (tréningy Vertigo všetkých trénerov, majiteľ tu značí platby) a <b>Zmeny</b> (kto čo zmenil: samostatne zmeny trénerov, recepcie, majiteľa a tímu; červené je spätná zmena po začiatku tréningu).</p>' : '')]);
     if(admin) S.push(['Tím', false, '<p>V záložke <b>Tím</b> sa pridávajú a upravujú ľudia, ich úloha (majiteľ, recepcia, tréner) a prístup. Zmena prístupu platí hneď.</p>']);
     S.push(['Obnoviť', false,
@@ -4750,9 +4753,32 @@
     wrap.innerHTML = confirmSections(confirmItems(), true) || '<div class="agenda-empty">Všetky predbežné tréningy sú potvrdené.</div>';
     wireConfirmRows(wrap);
   }
+  // Potvrdiť on a repeating training: "just this" or "this and the later ones that are still Predbežné" (only ones that have not happened yet)
+  function seriesConfirmSet(s){
+    if(!s.seriesId) return [s];
+    return sessions.filter(function(x){ return x.seriesId === s.seriesId && x.date >= s.date && x.status === 'tentative' && !x._archived && (x.id === s.id || (!hasEnded(x) && canQuickConfirm(x))); });
+  }
+  function confirmSeries(s){
+    var list = seriesConfirmSet(s), before = Object.assign({}, s);
+    list.forEach(function(x){ x.status = 'confirmed'; stampEdited(x); });
+    logChange('edited', s, {changes:diffSession(before, Object.assign({}, s)), count:list.length});
+    track('confirm_quick_series');
+    saveState(); renderAll(); refreshConfirmDialog();
+    toast('Potvrdených: ' + list.length + ' ✓');
+  }
   function quickConfirm(id, cancel){
     var s = sessions.filter(function(x){ return x.id === id; })[0]; if(!s || s.status !== 'tentative') return;
     if(isTrainerRole() && (cancel || !canQuickConfirm(s))) return;
+    if(!cancel && s.seriesId){
+      var set = seriesConfirmSet(s);
+      if(set.length > 1){
+        askScope('Potvrdiť tréning', {t:'Len tento tréning', sub:'Ostatné ostanú predbežné'}, {t:'Tento a budúce tréningy', sub:'Potvrdí ' + set.length + ' ' + trWord(set.length)}, function(){ quickConfirm1(s, false); }, function(){ confirmSeries(s); }, false);
+        return;
+      }
+    }
+    quickConfirm1(s, cancel);
+  }
+  function quickConfirm1(s, cancel){
     var before = Object.assign({}, s);
     s.status = cancel ? 'cancelled' : 'confirmed'; stampEdited(s);
     if(cancel) logChange('cancelled', s, {wasCompleted:false}); else logChange('edited', s, {changes:diffSession(before, s)});
