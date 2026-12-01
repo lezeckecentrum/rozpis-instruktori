@@ -432,6 +432,7 @@
   .conflict-box{ background:var(--warning-soft); border:1px solid var(--warning); border-radius:9px; padding:10px 12px; font-size:12.5px; display:flex; flex-direction:column; gap:5px; }
   .conflict-box b{ color:var(--warning); font-size:11.5px; text-transform:uppercase; letter-spacing:0.04em; }
   .err{ color:var(--danger); font-size:12px; }
+  #pastNote{ background:var(--warning-soft); color:var(--ink); border:1px solid var(--warning); }
   .series-note{ font-size:12px; color:var(--ink-dim); background:var(--surface-2); border-radius:8px; padding:8px 10px; }
   .scope-chooser{ display:flex; flex-direction:column; gap:10px; width:100%; padding:12px; border:2px solid var(--accent); border-radius:12px; background:var(--accent-soft); animation:scopePop .25s ease-out; }
   .scope-chooser[hidden]{ display:none; }
@@ -915,6 +916,7 @@
       </div>
 
       <div class="series-note" id="statusLockNote" hidden>Dokončený tréning sa dá už len zrušiť.</div>
+      <div class="series-note" id="pastNote" hidden></div>
 
       <div class="form-cols"><div class="form-col">
       <div class="field"><label for="f-client">Klient / skupina <span>(povinné)</span></label><input id="f-client" type="text" list="clientDatalist" autocomplete="off" placeholder="napr. Nováková"><datalist id="clientDatalist"></datalist></div>
@@ -2126,10 +2128,18 @@
     var d = document.getElementById('f-date').value, st = document.getElementById('f-start').value, du = parseInt(document.getElementById('f-duration').value, 10) || 0;
     return !!(d && st && du && hasEnded({date:d, end:toHHMM(toMin(st) + du)}));
   }
+  var statusAutoFlip = false;
   function syncChoiceUI(){
     var stSel = document.getElementById('f-status'), tySel = document.getElementById('f-type'), ended = formHasEnded();
     var exS = existingBeingEdited(), done = !!(exS && derived(exS) === 'completed' && hasEnded(exS));   // completed and over: the status is frozen, only cancelling remains
     document.getElementById('statusLockNote').hidden = !done;
+    // A training that has not ended yet cannot be Dokončené (e.g. a past entry that was then moved to the future): back to Potvrdené by itself.
+    if(!ended && stSel.value === 'completed'){ stSel.value = 'confirmed'; statusAutoFlip = true; }
+    if(ended) statusAutoFlip = false;
+    var pn = document.getElementById('pastNote');
+    if(statusAutoFlip && !ended){ pn.textContent = 'Tréning ešte neskončil, preto je stav Potvrdené (nie Dokončené).'; pn.hidden = false; }
+    else if(ended && !done && stSel.value !== 'tentative' && stSel.value !== 'cancelled'){ pn.textContent = 'Tréning už skončil — uloží sa ako Dokončený. Ak ste ho zadali omylom, zmeňte dátum alebo čas.'; pn.hidden = false; }
+    else pn.hidden = true;
     statusBtns.querySelectorAll('.seg-btn').forEach(function(b){
       var v = b.dataset.v, offered = [].some.call(stSel.options, function(o){ return o.value === v; }), on = stSel.value === v;
       b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
@@ -2391,6 +2401,7 @@
     // Only the clock (or an admin) marks a training completed — a trainer never picks it.
     document.getElementById('f-status').innerHTML = '<option value="confirmed">Potvrdené</option><option value="tentative">Predbežné</option>'+(isTrainerRole()?'':'<option value="completed">Dokončené</option>');
     document.getElementById('f-status').value = (data.status==='cancelled' ? 'confirmed' : data.status) || 'confirmed';
+    statusAutoFlip = false;
     // Paid is an Admin/Owner-only call, independent of whether a trainer can edit
     // this training at all — trainers always see it, never toggle it themselves.
     var paidBox = document.getElementById('f-paid');
@@ -3840,7 +3851,7 @@
   }
   var syncCtls = [], pollCtl = null, pollAborted = false;
   // Which page and which server code are running: hover over "Obnoviť". (The server's build is also what its web address shows when opened.)
-  var PAGE_BUILD = '2026-11-28-launch-32', serverBuild = '?';
+  var PAGE_BUILD = '2026-11-28-launch-33', serverBuild = '?';
   function setBuildInfo(b){ serverBuild = String(b).slice(0, 40); var rb = document.getElementById('refreshBtn'); if(rb) rb.title = 'Obnoviť údaje · stránka ' + PAGE_BUILD + ' · server ' + serverBuild; }
   function post(body){
     // text/plain keeps this a "simple" cross-origin request (no preflight), which Apps Script web apps accept
