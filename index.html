@@ -2138,7 +2138,7 @@
     if(ended) statusAutoFlip = false;
     var pn = document.getElementById('pastNote');
     if(statusAutoFlip && !ended){ pn.textContent = 'Tréning ešte neskončil, preto je stav Potvrdené (nie Dokončené).'; pn.hidden = false; }
-    else if(ended && !done && stSel.value !== 'tentative' && stSel.value !== 'cancelled'){ pn.textContent = 'Tréning už skončil — uloží sa ako Dokončený. Ak ste ho zadali omylom, zmeňte dátum alebo čas.'; pn.hidden = false; }
+    else if(ended && !done && stSel.value !== 'tentative' && stSel.value !== 'cancelled'){ pn.textContent = 'Zvolený čas je v minulosti — tréning sa uloží ako Dokončený.'; pn.hidden = false; }
     else pn.hidden = true;
     statusBtns.querySelectorAll('.seg-btn').forEach(function(b){
       var v = b.dataset.v, offered = [].some.call(stSel.options, function(o){ return o.value === v; }), on = stSel.value === v;
@@ -3851,7 +3851,7 @@
   }
   var syncCtls = [], pollCtl = null, pollAborted = false;
   // Which page and which server code are running: hover over "Obnoviť". (The server's build is also what its web address shows when opened.)
-  var PAGE_BUILD = '2026-11-28-launch-33', serverBuild = '?';
+  var PAGE_BUILD = '2026-11-28-launch-34', serverBuild = '?';
   function setBuildInfo(b){ serverBuild = String(b).slice(0, 40); var rb = document.getElementById('refreshBtn'); if(rb) rb.title = 'Obnoviť údaje · stránka ' + PAGE_BUILD + ' · server ' + serverBuild; }
   function post(body){
     // text/plain keeps this a "simple" cross-origin request (no preflight), which Apps Script web apps accept
