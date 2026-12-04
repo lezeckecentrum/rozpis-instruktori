@@ -1086,6 +1086,7 @@
     </div>
     <div class="modal-body">
       <div class="series-note" id="blockLockNote" hidden></div>
+      <div class="cal-warn" style="margin-bottom:12px;"><b>Pozor:</b> počas blokovaného času sa nedá rezervovať nič iné.</div>
       <div class="field"><label for="b-label">Dôvod</label><input id="b-label" type="text" placeholder="napr. Kontrola steny"></div>
       <div class="row2">
         <div class="field"><label for="b-date">Dátum</label><input id="b-date" type="date"></div>
@@ -4049,7 +4050,7 @@
   }
   var syncCtls = [], pollCtl = null, pollAborted = false;
   // Which page and which server code are running: hover over "Obnoviť". (The server's build is also what its web address shows when opened.)
-  var PAGE_BUILD = '2026-12-02-launch-41', serverBuild = '?';
+  var PAGE_BUILD = '2026-12-02-launch-42', serverBuild = '?';
   function setBuildInfo(b){ serverBuild = String(b).slice(0, 40); var rb = document.getElementById('refreshBtn'); if(rb) rb.title = 'Obnoviť údaje · stránka ' + PAGE_BUILD + ' · server ' + serverBuild; }
   function post(body){
     // text/plain keeps this a "simple" cross-origin request (no preflight), which Apps Script web apps accept
