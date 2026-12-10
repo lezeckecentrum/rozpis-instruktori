@@ -666,7 +666,6 @@
   .rec-li .rec-tag.sup{ background:var(--surface-2); color:var(--ink-dim); border:1px solid var(--border); }
   .rec-sb.past{ opacity:.6; }
   .rec-gap{ position:absolute; top:0; bottom:0; background:repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink-faint) 30%, transparent) 0 5px, transparent 5px 11px); pointer-events:none; }
-  .rec-sb .rec-x{ position:absolute; top:3px; right:4px; background:var(--surface); color:var(--danger); border:1px solid var(--danger); font-size:10px; font-weight:800; line-height:1; padding:2px 6px; border-radius:8px; cursor:pointer; }
   .rec-sb.pend{ opacity:.6; }
   @keyframes recFlash{ 0%,60%{ box-shadow:0 0 0 4px var(--hot); } 100%{ box-shadow:0 0 0 0 transparent; } }
   .rec-sb.flash, .rec-li.flash{ animation:recFlash 1.8s ease-out 1; }
@@ -679,7 +678,6 @@
   .rec-sb .rec-n{ font-size:15px; font-weight:800; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .rec-sb .rec-t{ font-size:12.5px; font-weight:600; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .rec-sb .rec-q{ display:inline-block; background:var(--warning); color:#fff; border-radius:6px; padding:0 4px; margin-right:4px; font-size:12px; line-height:1.35; vertical-align:1px; }
-  .rec-sb .rec-x{ top:50%; transform:translateY(-50%); }
   .rec-wrap .cal-rows{ min-width:0; }
   .rec-notes{ flex:0 0 var(--notes-w, 220px); width:var(--notes-w, 220px); padding:4px 8px; border-left:1px solid var(--border-soft); font-size:12.5px; line-height:1.3; display:flex; flex-wrap:wrap; align-content:center; align-items:center; gap:3px 5px; cursor:pointer; background:var(--surface); }
   .hrow.day-alt .rec-notes{ background-color:color-mix(in srgb, var(--accent) 17%, var(--surface)); }
@@ -4822,7 +4820,7 @@
   }
   var syncCtls = [], pollCtl = null, pollAborted = false;
   // Which page and which server code are running: hover over "Obnoviť". (The server's build is also what its web address shows when opened.)
-  var PAGE_BUILD = '2026-12-12-launch-87', serverBuild = '?';
+  var PAGE_BUILD = '2026-12-12-launch-88', serverBuild = '?';
   function setBuildInfo(b){ serverBuild = String(b).slice(0, 40); var rb = document.getElementById('refreshBtn'); if(rb) rb.title = 'Obnoviť údaje · stránka ' + PAGE_BUILD + ' · server ' + serverBuild; }
   function post(body){
     // text/plain keeps this a "simple" cross-origin request (no preflight), which Apps Script web apps accept
@@ -6636,10 +6634,8 @@
       var tiles = pk.items.map(function(x){
         var s = x.s, c = recTileColor(s), a = Math.max(toMin(s.start), lo), b = Math.min(toMin(s.end), hi), w = (b - a) / 60 * pxh;
         if(b <= a) return '';
-        var roomy = w >= recTextW(s) + 84, can = recCanEdit(s);
         return '<div class="session-block rec-sb' + (s.personId === me.id ? ' mine' : '') + (recEnded(s) ? ' past' : '') + (s.open ? ' open' : '') + (s.tbc ? ' tbc' : '') + (s._pend ? ' pend' : '') + (s.id === rec.flashId ? ' flash' : '') + '" data-id="' + esc(s.id) + '" style="left:' + xOf(a) + 'px; width:' + w + 'px; top:' + (x.lane * REC_LANE) + 'px; height:' + (REC_LANE - 4) + 'px; background-color:var(--swatch-' + c + '); color:var(--swatch-' + c + '-ink);" title="' + esc((s.open ? 'VOĽNÉ ' : s.personName + ' ') + s.start + '–' + s.end + (s.tbc ? ' · na potvrdenie' : '') + (s.notes ? ' · ' + s.notes : '')) + '">' +
-          '<div class="rec-n">' + (s.tbc ? '<span class="rec-q" title="na potvrdenie">?</span>' : '') + (s.open ? 'VOĽNÉ' : esc(s.personName)) + '</div><div class="rec-t">' + s.start + '–' + s.end + (s.notes ? ' · ' + esc(s.notes) : '') + '</div>' +
-          (roomy && s.open && can && !s._pend ? '<span class="rec-x" data-drop="' + esc(s.id) + '" title="Túto smenu netreba obsadiť – odstrániť">✕ netreba</span>' : '') + '</div>';
+          '<div class="rec-n">' + (s.tbc ? '<span class="rec-q" title="na potvrdenie">?</span>' : '') + (s.open ? 'VOĽNÉ' : esc(s.personName)) + '</div><div class="rec-t">' + s.start + '–' + s.end + (s.notes ? ' · ' + esc(s.notes) : '') + '</div>' + '</div>';
       }).join('');
       var now = '';
       if(date === TODAY && todayShown) now = '<div class="rec-now-past" style="width:' + xOf(nm) + 'px;"></div><div class="rec-now" style="left:' + xOf(nm) + 'px;"></div>';
@@ -6655,7 +6651,6 @@
     if(rec.flashId){ var fid = rec.flashId; rec.flashId = ''; var fe = box.querySelector('.rec-sb[data-id="' + fid.replace(/"/g, '') + '"]'); if(fe) fe.scrollIntoView({block:'center', behavior:'smooth'}); }
   }
   document.getElementById('recGrid').addEventListener('click', function(e){
-    var dr = e.target.closest('[data-drop]'); if(dr){ recDropOpen(dr.dataset.drop); return; }
     var ndc = e.target.closest('[data-nd]'); if(ndc){ if(recNoteCan(ndc.dataset.nd)) ndOpen(ndc.dataset.nd); return; }
     var el = e.target.closest('.rec-sb, .rec-li[data-id]');
     if(el){
@@ -6995,11 +6990,6 @@
     askConfirm((fut ? 'Vymazať túto a všetky ďalšie smeny opakovania (' + recN(left, ['smena', 'smeny', 'smien']) + ', ' + fmtShortDate(sh.date) + ' – ' + fmtShortDate(sh.sEnd) + ')' : 'Vymazať smenu ' + (sh.personId ? recPersonName(sh.personId) : '(voľné)') + ', ' + fmtShortDate(sh.date) + ' ' + sh.start + '–' + sh.end) + '?', 'Vymazať', 'Zrušiť', function(){
       track('rec_delete'); closeShift(); var b = {rid:recNewRid(), del:[sh.id]}; if(fut) b.future = true; recCommit(b, fut ? 'Smeny vymazané ✓' : 'Smena vymazaná ✓');
     });
-  }
-  // "✕ netreba" on an open shift: nobody is needed there after all, so the shift goes and the time is plain stripes again
-  function recDropOpen(id){
-    var sh = rec.shifts.filter(function(x){ return x.id === id; })[0]; if(!sh || !sh.open || sh._tmp || !recCanEdit(sh)) return;
-    track('rec_drop_open'); recCommit({rid:recNewRid(), del:[id]}, 'Voľná smena odstránená ✓');
   }
 
 
