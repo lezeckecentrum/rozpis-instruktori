@@ -287,6 +287,7 @@
   @keyframes chgfade{ 0%, 70%{ outline-color:var(--accent); } 100%{ outline-color:transparent; } }
   body.ro .edit-trainer{ pointer-events:none; opacity:0.55; }
   .team-contact{ font-size:11px; color:var(--ink-dim); }
+  .team-tel{ font-size:13px; font-weight:600; white-space:nowrap; margin-top:1px; }   /* the phone number: its own line, readable, tap-to-call */
   .outdated-banner{ display:flex; gap:12px; align-items:center; justify-content:space-between; background:var(--warning-soft); border-color:var(--warning); font-weight:600; }
   .outdated-banner[hidden]{ display:none; }
   #calOverlay .modal{ width:min(520px, 100%); }
@@ -3776,7 +3777,7 @@
         ? '<button class="btn btn-ghost btn-sm delete-trainer" data-id="'+t.id+'">Vymazať</button>'
         : '';
       return '<tr'+(t.hidden?' style="opacity:0.55;"':'')+'>'+
-        '<td>'+esc(t.name)+((t.email||t.phone)?'<div class="team-contact">'+esc(t.email||'')+(t.phone?' · '+esc(t.phone):'')+'</div>':'')+((t.signedIn===false && t.status==='active' && !t.hidden && !t.noAccess)?'<div class="team-contact" style="color:var(--warning);">ešte sa neprihlásil</div>':'')+(t.privateOnly?' <span class="tag-inactive" style="color:var(--accent);">externý</span>':'')+(t.noAccess?' <span class="tag-inactive">bez prístupu</span>':'')+'</td>'+
+        '<td>'+esc(t.name)+(t.phone?'<div class="team-tel"><a href="tel:'+esc(String(t.phone).replace(/[^\d+]/g,''))+'">'+esc(t.phone)+'</a></div>':'')+(t.email?'<div class="team-contact">'+esc(t.email)+'</div>':'')+((t.signedIn===false && t.status==='active' && !t.hidden && !t.noAccess)?'<div class="team-contact" style="color:var(--warning);">ešte sa neprihlásil</div>':'')+(t.privateOnly?' <span class="tag-inactive" style="color:var(--accent);">externý</span>':'')+(t.noAccess?' <span class="tag-inactive">bez prístupu</span>':'')+'</td>'+
         '<td>'+roleCell+'</td>'+
         '<td>'+deskCell+'</td>'+
         '<td>'+statusCell+'</td>'+
@@ -4856,7 +4857,7 @@
   }
   var syncCtls = [], pollCtl = null, pollAborted = false;
   // Which page and which server code are running: hover over "Obnoviť". (The server's build is also what its web address shows when opened.)
-  var PAGE_BUILD = '2026-12-17-launch-94', serverBuild = '?';
+  var PAGE_BUILD = '2026-12-18-launch-95', serverBuild = '?';
   function setBuildInfo(b){ serverBuild = String(b).slice(0, 40); var rb = document.getElementById('refreshBtn'); if(rb) rb.title = 'Obnoviť údaje · stránka ' + PAGE_BUILD + ' · server ' + serverBuild; }
   function post(body){
     // text/plain keeps this a "simple" cross-origin request (no preflight), which Apps Script web apps accept
